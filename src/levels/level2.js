@@ -21,37 +21,35 @@ export const level2 = {
   },
   initialWavelength: 'red',
   bumpers: [
-    // Upper Fire corridor
-    { id: 'l2-b1', x: 155, y: 92, length: 120, angleDeg: -45 },
-    { id: 'l2-b2', x: 830, y: 92, length: 130, angleDeg: 45 },
-    // Lower Water corridor
-    { id: 'l2-b3', x: 155, y: 528, length: 120, angleDeg: 45 },
-    { id: 'l2-b4', x: 830, y: 528, length: 130, angleDeg: -45 },
-    // Left-wall & central ceiling/floor crystal mirrors for Earth & Air locks
-    { id: 'l2-b5', x: 64, y: 205, length: 135, angleDeg: 78 },
-    { id: 'l2-b6', x: 525, y: 138, length: 145, angleDeg: 0 },
-    { id: 'l2-b7', x: 64, y: 415, length: 135, angleDeg: -78 },
-    { id: 'l2-b8', x: 525, y: 482, length: 145, angleDeg: 0 },
+    // Upper Fire corridor (270° -> right -> down)
+    { id: 'l2-b1', x: 155, y: 88, length: 120, angleDeg: -45 },
+    { id: 'l2-b2', x: 830, y: 88, length: 130, angleDeg: 45 },
+    // Lower Water corridor (90° -> right -> up)
+    { id: 'l2-b3', x: 155, y: 532, length: 120, angleDeg: 45 },
+    { id: 'l2-b4', x: 830, y: 532, length: 130, angleDeg: -45 },
+    // Left-wall & ceiling/floor crystal mirrors for Earth & Air locks
+    { id: 'l2-b5', x: 64, y: 245, length: 130, angleDeg: 90 },
+    { id: 'l2-b6', x: 420, y: 120, length: 160, angleDeg: 0 },
+    { id: 'l2-b7', x: 64, y: 375, length: 130, angleDeg: 90 },
+    { id: 'l2-b8', x: 420, y: 500, length: 160, angleDeg: 0 },
   ],
   blockers: [
-    // Central crystal core blocking all direct horizontal/diagonal paths to right & inner locks
-    { id: 'l2-blk-core', x: 270, y: 175, w: 46, h: 270, label: 'CRYSTAL CORE' },
-    // Secondary shield blocking direct diagonal to Earth lock
-    { id: 'l2-blk-top', x: 270, y: 128, w: 46, h: 42, label: 'SHIELD' },
-    // Secondary shield blocking direct diagonal to Air lock
-    { id: 'l2-blk-bot', x: 270, y: 450, w: 46, h: 42, label: 'SHIELD' },
+    // Central crystal core blocking all direct paths from spectroscope to all 4 locks
+    { id: 'l2-blk-core', x: 270, y: 185, w: 46, h: 250, label: 'CRYSTAL CORE' },
+    // Decorative outer shields reinforcing upper/lower corridor separation
+    { id: 'l2-blk-mid', x: 540, y: 275, w: 40, h: 70, label: 'PRISM BLOCK' },
   ],
   locks: [
     { id: 'l2-fire', element: 'fire', x: 830, y: 215, radius: 26 },
     { id: 'l2-water', element: 'water', x: 830, y: 405, radius: 26 },
-    { id: 'l2-earth', element: 'earth', x: 660, y: 215, radius: 26 },
-    { id: 'l2-air', element: 'air', x: 660, y: 405, radius: 26 },
+    { id: 'l2-earth', element: 'earth', x: 660, y: 228, radius: 26 },
+    { id: 'l2-air', element: 'air', x: 660, y: 392, radius: 26 },
   ],
   fractures: [],
   solution: [
     { angleDeg: 270, wavelength: 'red', targetElement: 'fire', minBounces: 2 },
     { angleDeg: 90, wavelength: 'blue', targetElement: 'water', minBounces: 2 },
-    { angleDeg: 232, wavelength: 'green', targetElement: 'earth', minBounces: 2 },
-    { angleDeg: 128, wavelength: 'violet', targetElement: 'air', minBounces: 2 },
+    { angleDeg: 204, wavelength: 'green', targetElement: 'earth', minBounces: 2 },
+    { angleDeg: 156, wavelength: 'violet', targetElement: 'air', minBounces: 2 },
   ],
 };

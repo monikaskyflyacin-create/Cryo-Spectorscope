@@ -3,6 +3,7 @@ import { Spectroscope } from '../src/spectroscope.js';
 import { traceLightPath } from '../src/reflection.js';
 import { ElementalLockManager } from '../src/elementalLocks.js';
 import { level1 } from '../src/levels/level1.js';
+import { level2 } from '../src/levels/level2.js';
 
 function verifyLevel(level) {
   console.log(`\n=== Verifying Level ${level.id}: ${level.name} ===`);
@@ -76,4 +77,5 @@ function verifyLevel(level) {
 }
 
 verifyLevel(level1);
+verifyLevel(level2);
 console.log('\nALL VERIFIED LEVELS PASSED!');
