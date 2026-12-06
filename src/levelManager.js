@@ -7,7 +7,7 @@ import { level4 } from './levels/level4.js';
 const ALL_LEVELS = [level1, level2, level3, level4];
 
 /**
- * Manages level catalog, unlocking, and localStorage persistence.
+ * Manages level catalog, unlocking, best metrics, and localStorage persistence.
  */
 export class LevelManager {
   constructor(levels = ALL_LEVELS) {
@@ -21,6 +21,7 @@ export class LevelManager {
       completed: {},
       bestScores: {},
       bestTimes: {},
+      bestAccuracy: {},
     };
   }
 
@@ -31,10 +32,11 @@ export class LevelManager {
       if (!raw) return this.getDefaultProgress();
       const parsed = JSON.parse(raw);
       return {
-        unlockedUpTo: Number(parsed.unlockedUpTo) || 0,
+        unlockedUpTo: Math.min(this.levels.length - 1, Math.max(0, Number(parsed.unlockedUpTo) || 0)),
         completed: parsed.completed || {},
         bestScores: parsed.bestScores || {},
         bestTimes: parsed.bestTimes || {},
+        bestAccuracy: parsed.bestAccuracy || {},
       };
     } catch {
       return this.getDefaultProgress();
@@ -71,11 +73,25 @@ export class LevelManager {
     return Boolean(this.progress.completed[levelId]);
   }
 
-  recordCompletion(index, score, elapsedSec) {
+  getCompletedCount() {
+    return this.levels.filter((l) => this.isCompleted(l.id)).length;
+  }
+
+  getResumeIndex() {
+    for (let i = 0; i < this.levels.length; i += 1) {
+      if (this.isUnlocked(i) && !this.isCompleted(this.levels[i].id)) {
+        return i;
+      }
+    }
+    return Math.min(this.levels.length - 1, this.progress.unlockedUpTo || 0);
+  }
+
+  recordCompletion(index, score, elapsedSec, accuracy = 100) {
     const level = this.getLevel(index);
     if (!level) return;
 
     this.progress.completed[level.id] = true;
+
     const prevBest = this.progress.bestScores[level.id] || 0;
     if (score > prevBest) {
       this.progress.bestScores[level.id] = score;
@@ -84,6 +100,11 @@ export class LevelManager {
     const prevTime = this.progress.bestTimes[level.id];
     if (prevTime === undefined || elapsedSec < prevTime) {
       this.progress.bestTimes[level.id] = Math.round(elapsedSec);
+    }
+
+    const prevAcc = this.progress.bestAccuracy[level.id] || 0;
+    if (accuracy > prevAcc) {
+      this.progress.bestAccuracy[level.id] = accuracy;
     }
 
     if (index + 1 < this.levels.length && this.progress.unlockedUpTo < index + 1) {

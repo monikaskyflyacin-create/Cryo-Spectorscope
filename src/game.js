@@ -37,6 +37,7 @@ export class CryoGame {
     this.accurateShots = 0;
     this.elapsedSec = 0;
     this.score = 0;
+    this.victoryBurstTimer = 0;
     this.pendingOutcomeTimeout = null;
     this.shiftDown = false;
 
@@ -78,6 +79,7 @@ export class CryoGame {
     });
 
     this.bindUIEvents();
+    this.refreshMenuSummary();
     this.renderLevelSelect();
     this.showScreen('menu');
 
@@ -87,7 +89,7 @@ export class CryoGame {
 
   bindUIEvents() {
     document.getElementById('btn-play-start')?.addEventListener('click', () => {
-      this.startLevel(this.levelManager.progress.unlockedUpTo || 0);
+      this.startLevel(this.levelManager.getResumeIndex());
     });
 
     document.getElementById('btn-open-levels')?.addEventListener('click', () => {
@@ -97,11 +99,12 @@ export class CryoGame {
 
     document.getElementById('btn-reset-save')?.addEventListener('click', () => {
       this.levelManager.resetProgress();
+      this.refreshMenuSummary();
       this.renderLevelSelect();
-      this.hud.showToast('LAB PROGRESS RESET TO CHAMBER 01');
     });
 
     document.getElementById('btn-levels-back')?.addEventListener('click', () => {
+      this.refreshMenuSummary();
       this.showScreen('menu');
     });
 
@@ -115,6 +118,7 @@ export class CryoGame {
     });
     document.getElementById('btn-pause-menu')?.addEventListener('click', () => {
       this.hideAllOverlays();
+      this.refreshMenuSummary();
       this.showScreen('menu');
     });
 
@@ -143,6 +147,7 @@ export class CryoGame {
     });
     document.getElementById('btn-gameover-menu')?.addEventListener('click', () => {
       this.hideAllOverlays();
+      this.refreshMenuSummary();
       this.showScreen('menu');
     });
 
@@ -155,8 +160,23 @@ export class CryoGame {
     });
     document.getElementById('btn-victory-menu')?.addEventListener('click', () => {
       this.hideAllOverlays();
+      this.refreshMenuSummary();
       this.showScreen('menu');
     });
+  }
+
+  refreshMenuSummary() {
+    const playBtn = document.getElementById('btn-play-start');
+    if (!playBtn) return;
+    const completed = this.levelManager.getCompletedCount();
+    const resumeIdx = this.levelManager.getResumeIndex();
+    if (completed === 0 && resumeIdx === 0) {
+      playBtn.textContent = 'INITIATE EXPERIMENT';
+    } else if (completed >= this.levelManager.getLevelCount()) {
+      playBtn.textContent = 'REPLAY FINAL VAULT (4/4)';
+    } else {
+      playBtn.textContent = `CONTINUE CHAMBER 0${resumeIdx + 1} (${completed}/4)`;
+    }
   }
 
   renderLevelSelect() {
@@ -434,7 +454,7 @@ export class CryoGame {
     this.score += SCORING.levelClearBase + timeBonus + attemptBonus;
 
     const accuracy = this.shotsFired > 0 ? Math.round((this.accurateShots / this.shotsFired) * 100) : 100;
-    this.levelManager.recordCompletion(this.currentLevelIndex, this.score, this.elapsedSec);
+    this.levelManager.recordCompletion(this.currentLevelIndex, this.score, this.elapsedSec, accuracy);
     this.syncHud();
 
     this.pendingOutcomeTimeout = setTimeout(() => {
@@ -528,6 +548,20 @@ export class CryoGame {
         this.fractureManager?.checkWavefrontCollision(beam, prevDist, newDist)
       );
       this.syncHud();
+    } else if (this.state === GAME_STATES.VICTORY) {
+      this.victoryBurstTimer -= dt;
+      if (this.victoryBurstTimer <= 0) {
+        this.victoryBurstTimer = 0.28;
+        const colors = ['#ff3b5c', '#22f59a', '#00d9ff', '#c44dff'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        this.renderer.spawnBurst(
+          120 + Math.random() * 760,
+          90 + Math.random() * 440,
+          color,
+          20,
+          170
+        );
+      }
     }
   }
 
