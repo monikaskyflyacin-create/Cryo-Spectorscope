@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cryo Spectroscope – The Frozen Experiment</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/cryo-emblem.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cryo-backdrop" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- 1. MAIN MENU -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="emblem-wrap">
+          <img src="assets/images/cryo-emblem.svg" alt="Cryo Spectroscope Emblem" class="emblem-img" />
+          <span class="lab-badge">FROST-VALVE OPTICS LAB · SECTOR 04</span>
+        </div>
+
+        <h1 class="game-title">
+          CRYO SPECTROSCOPE
+          <span class="game-subtitle">THE FROZEN EXPERIMENT</span>
+        </h1>
+
+        <p class="menu-desc">
+          Calibrate cryogenic spectroscope arrays, disperse spectral bands across angled crystal bumpers,
+          and energize elemental containment locks while evading brittle frost fractures.
+        </p>
+
+        <div class="spectral-legend">
+          <span class="legend-chip chip-red">650nm Red → Fire</span>
+          <span class="legend-chip chip-green">532nm Green → Earth</span>
+          <span class="legend-chip chip-blue">470nm Blue → Water</span>
+          <span class="legend-chip chip-violet">405nm Violet → Air</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play-start" class="btn btn-primary">INITIATE EXPERIMENT</button>
+          <button id="btn-open-levels" class="btn btn-secondary">SELECT VAULT CHAMBER</button>
+          <button id="btn-reset-save" class="btn btn-ghost">RESET LAB PROGRESS</button>
+        </div>
+
+        <div class="controls-primer">
+          <span><strong>A / D</strong> or <strong>← / →</strong> Rotate</span>
+          <span><strong>Drag</strong> Aim</span>
+          <span><strong>1–4</strong> Wavelength</span>
+          <span><strong>Space</strong> Fire Beam</span>
+          <span><strong>R</strong> Restart · <strong>ESC</strong> Pause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="levels-container glass-panel">
+        <header class="section-header">
+          <div>
+            <span class="lab-badge">CRYOGENIC VAULT DIRECTORY</span>
+            <h2>SELECT EXPERIMENT CHAMBER</h2>
+          </div>
+          <div class="header-stats">
+            <div class="stat-pill">
+              <span class="stat-label">TOTAL SCORE</span>
+              <span id="levels-total-score" class="stat-value">0</span>
+            </div>
+            <button id="btn-levels-back" class="btn btn-ghost">← MAIN MENU</button>
+          </div>
+        </header>
+
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. GAMEPLAY SCREEN -->
+    <section id="screen-gameplay" class="screen gameplay-screen" aria-label="Gameplay">
+      <!-- TOP HUD -->
+      <header class="hud-bar glass-panel">
+        <div class="hud-group hud-level">
+          <span class="hud-label">CHAMBER</span>
+          <span id="hud-level-name" class="hud-value">LVL 1 · CALIBRATION</span>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">WAVELENGTH</span>
+          <span id="hud-wavelength" class="hud-value hud-wave-pill">650 nm RED</span>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">ANGLE</span>
+          <span id="hud-angle" class="hud-value mono">0.0°</span>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">ELEMENTAL LOCKS</span>
+          <div class="hud-locks-wrap">
+            <span id="hud-locks-count" class="hud-value mono">0 / 3</span>
+            <div id="hud-lock-pills" class="lock-pills"></div>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">ATTEMPTS</span>
+          <span id="hud-attempts" class="hud-value mono">8</span>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="hud-value mono">00:00</span>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value mono">0</span>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute" class="btn btn-icon" title="Toggle Audio">🔊</button>
+          <button id="btn-restart" class="btn btn-icon" title="Restart Level (R)">↻</button>
+          <button id="btn-pause" class="btn btn-icon" title="Pause (ESC)">❚❚</button>
+        </div>
+      </header>
+
+      <!-- PUZZLE INSTRUCTIONS STRIP -->
+      <div class="instruction-strip glass-panel">
+        <span class="instruction-tag">PROTOCOL</span>
+        <p id="hud-instructions" class="instruction-text">
+          Align the spectroscope and select a dispersed wavelength to energize all elemental locks via angled reflectors.
+        </p>
+      </div>
+
+      <!-- CANVAS CHAMBER -->
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="1000" height="620"></canvas>
+        <div id="feedback-toast" class="feedback-toast" aria-live="polite"></div>
+
+        <!-- 4. PAUSE SCREEN OVERLAY -->
+        <div id="overlay-pause" class="modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="modal-card glass-panel">
+            <span class="lab-badge">SIMULATION SUSPENDED</span>
+            <h2>CHAMBER PAUSED</h2>
+            <p class="modal-sub">Cryogenic emitters are locked in standby mode.</p>
+            <div class="modal-actions">
+              <button id="btn-resume" class="btn btn-primary">RESUME EXPERIMENT</button>
+              <button id="btn-pause-restart" class="btn btn-secondary">RESTART CHAMBER</button>
+              <button id="btn-pause-levels" class="btn btn-ghost">CHAMBER SELECT</button>
+              <button id="btn-pause-menu" class="btn btn-ghost">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. LEVEL COMPLETED OVERLAY -->
+        <div id="overlay-complete" class="modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="modal-card glass-panel modal-success">
+            <span class="lab-badge">ABSORPTION LINES MATCHED</span>
+            <h2 id="complete-title">CHAMBER CALIBRATED</h2>
+            <p id="complete-subtitle" class="modal-sub">All elemental containment locks synchronized.</p>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span>CHAMBER SCORE</span>
+                <strong id="complete-score" class="mono">0</strong>
+              </div>
+              <div class="metric-box">
+                <span>TIME ELAPSED</span>
+                <strong id="complete-time" class="mono">00:00</strong>
+              </div>
+              <div class="metric-box">
+                <span>ACCURACY</span>
+                <strong id="complete-accuracy" class="mono">100%</strong>
+              </div>
+              <div class="metric-box">
+                <span>ATTEMPTS USED</span>
+                <strong id="complete-attempts" class="mono">3 / 8</strong>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="btn-next-level" class="btn btn-primary">NEXT CHAMBER →</button>
+              <button id="btn-complete-replay" class="btn btn-secondary">REPLAY CHAMBER</button>
+              <button id="btn-complete-levels" class="btn btn-ghost">CHAMBER SELECT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. GAME OVER OVERLAY -->
+        <div id="overlay-gameover" class="modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="modal-card glass-panel modal-danger">
+            <span class="lab-badge badge-danger">CONTAINMENT FAILURE</span>
+            <h2>FROST-VALVE DEPLETED</h2>
+            <p id="gameover-reason" class="modal-sub">
+              Emitter energy exhausted before all elemental locks were activated.
+            </p>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span>LOCKS ACTIVATED</span>
+                <strong id="gameover-locks" class="mono">0 / 4</strong>
+              </div>
+              <div class="metric-box">
+                <span>SCORE</span>
+                <strong id="gameover-score" class="mono">0</strong>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="btn-gameover-retry" class="btn btn-primary">RETRY CHAMBER (R)</button>
+              <button id="btn-gameover-levels" class="btn btn-secondary">CHAMBER SELECT</button>
+              <button id="btn-gameover-menu" class="btn btn-ghost">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. FINAL VICTORY OVERLAY -->
+        <div id="overlay-victory" class="modal-overlay hidden" role="dialog" aria-modal="true">
+          <div class="modal-card glass-panel modal-victory">
+            <span class="lab-badge badge-victory">THE FROZEN EXPERIMENT · COMPLETE</span>
+            <h2>ETERNAL SPECTRUM STABILIZED</h2>
+            <p class="modal-sub">
+              All four cryogenic vaults are fully harmonized. You have mastered the Frost-Valve Spectroscope!
+            </p>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span>FINAL LEVEL SCORE</span>
+                <strong id="victory-level-score" class="mono">0</strong>
+              </div>
+              <div class="metric-box">
+                <span>TOTAL LAB SCORE</span>
+                <strong id="victory-total-score" class="mono">0</strong>
+              </div>
+              <div class="metric-box">
+                <span>FINAL ACCURACY</span>
+                <strong id="victory-accuracy" class="mono">100%</strong>
+              </div>
+              <div class="metric-box">
+                <span>CHAMBERS CLEARED</span>
+                <strong id="victory-chambers" class="mono">4 / 4</strong>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="btn-victory-replay" class="btn btn-primary">REPLAY EXPERIMENT</button>
+              <button id="btn-victory-levels" class="btn btn-secondary">CHAMBER SELECT</button>
+              <button id="btn-victory-menu" class="btn btn-ghost">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM CONTROL DECK -->
+      <footer class="control-deck glass-panel">
+        <div class="wavelength-selector" role="group" aria-label="Wavelength Selector">
+          <button class="wave-btn active" data-wave="red">
+            <span class="wave-key">1</span>
+            <span class="wave-swatch swatch-red"></span>
+            <span class="wave-meta"><strong>RED</strong><small>650nm · Fire</small></span>
+          </button>
+          <button class="wave-btn" data-wave="green">
+            <span class="wave-key">2</span>
+            <span class="wave-swatch swatch-green"></span>
+            <span class="wave-meta"><strong>GREEN</strong><small>532nm · Earth</small></span>
+          </button>
+          <button class="wave-btn" data-wave="blue">
+            <span class="wave-key">3</span>
+            <span class="wave-swatch swatch-blue"></span>
+            <span class="wave-meta"><strong>BLUE</strong><small>470nm · Water</small></span>
+          </button>
+          <button class="wave-btn" data-wave="violet">
+            <span class="wave-key">4</span>
+            <span class="wave-swatch swatch-violet"></span>
+            <span class="wave-meta"><strong>VIOLET</strong><small>405nm · Air</small></span>
+          </button>
+        </div>
+
+        <div class="emitter-controls">
+          <div class="angle-nudge">
+            <button id="btn-rotate-left" class="btn btn-nudge" title="Rotate Left (A / ←)">⟲ -1°</button>
+            <button id="btn-rotate-right" class="btn btn-nudge" title="Rotate Right (D / →)">+1° ⟳</button>
+          </div>
+          <button id="btn-fire-beam" class="btn btn-fire">ACTIVATE BEAM [SPACE]</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
