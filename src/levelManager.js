@@ -2,8 +2,9 @@ import { STORAGE_KEY } from '../config.js';
 import { level1 } from './levels/level1.js';
 import { level2 } from './levels/level2.js';
 import { level3 } from './levels/level3.js';
+import { level4 } from './levels/level4.js';
 
-const ALL_LEVELS = [level1, level2, level3];
+const ALL_LEVELS = [level1, level2, level3, level4];
 
 /**
  * Manages level catalog, unlocking, and localStorage persistence.

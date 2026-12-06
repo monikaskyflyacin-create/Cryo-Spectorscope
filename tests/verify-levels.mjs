@@ -6,6 +6,7 @@ import { FrostFractureManager } from '../src/frostFractures.js';
 import { level1 } from '../src/levels/level1.js';
 import { level2 } from '../src/levels/level2.js';
 import { level3 } from '../src/levels/level3.js';
+import { level4 } from '../src/levels/level4.js';
 
 function verifyLevel(level) {
   console.log(`\n=== Verifying Level ${level.id}: ${level.name} ===`);
@@ -75,6 +76,15 @@ function verifyLevel(level) {
       'activated',
       `Level ${level.id} wavelength ${step.wavelength} failed to activate ${step.targetElement}`
     );
+
+    // Disable multi-stage shields once their stage locks are all activated
+    for (const blocker of blockers) {
+      if (!blocker.disabled && typeof blocker.unlockOnStage === 'number') {
+        if (lockMgr.areStageLocksActivated(blocker.unlockOnStage)) {
+          blocker.disabled = true;
+        }
+      }
+    }
     console.log(
       `  [PASS] ${step.angleDeg}° | ${step.wavelength} -> ${step.targetElement} (${trace.bounces} bounce(s))`
     );
@@ -87,4 +97,5 @@ function verifyLevel(level) {
 verifyLevel(level1);
 verifyLevel(level2);
 verifyLevel(level3);
+verifyLevel(level4);
 console.log('\nALL VERIFIED LEVELS PASSED!');

@@ -369,6 +369,9 @@ export class CryoGame {
           this.handleLevelCompleted();
           return;
         }
+
+        // Check multi-stage containment shields (e.g. Level 4 Stage 1 -> Stage 2)
+        this.checkStageShields();
       } else if (result.status === 'already_active') {
         this.hud.showToast(`${outcome.target.spec.name.toUpperCase()} ALREADY ENERGIZED`, 'info');
         this.renderer.spawnBurst(pt.x, pt.y, wave.color, 10, 80);
@@ -397,6 +400,29 @@ export class CryoGame {
     }
 
     this.syncHud();
+  }
+
+  checkStageShields() {
+    if (!this.lockManager) return;
+    for (const blocker of this.blockers) {
+      if (!blocker.disabled && typeof blocker.unlockOnStage === 'number') {
+        if (this.lockManager.areStageLocksActivated(blocker.unlockOnStage)) {
+          blocker.disabled = true;
+          this.renderer.spawnBurst(
+            blocker.x + blocker.w / 2,
+            blocker.y + blocker.h / 2,
+            '#ff2ef5',
+            32,
+            190
+          );
+          this.hud.showToast(
+            `STAGE ${blocker.unlockOnStage} COMPLETE — CONTAINMENT SHIELD LOWERED!`,
+            'success',
+            2800
+          );
+        }
+      }
+    }
   }
 
   handleLevelCompleted() {
