@@ -492,6 +492,15 @@ export class CryoGame {
 
   syncHud() {
     if (!this.level || !this.spectroscope || !this.lockManager) return;
+    const accuracy =
+      this.shotsFired > 0 ? Math.round((this.accurateShots / this.shotsFired) * 100) : 100;
+
+    let stageLabel = null;
+    if (this.blockers.some((b) => typeof b.unlockOnStage === 'number')) {
+      const stage1Done = this.lockManager.areStageLocksActivated(1);
+      stageLabel = stage1Done ? 'STAGE 2/2' : 'STAGE 1/2';
+    }
+
     this.hud.update({
       level: this.level,
       wavelengthId: this.dispersion.selectedId,
@@ -500,6 +509,8 @@ export class CryoGame {
       attemptsRemaining: this.attemptsRemaining,
       elapsedSec: this.elapsedSec,
       score: this.score,
+      accuracy,
+      stageLabel,
     });
   }
 

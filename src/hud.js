@@ -2,6 +2,7 @@ import { ELEMENTS, WAVELENGTHS } from './config.js';
 
 /**
  * Updates DOM HUD elements, lock indicators, feedback toasts, and modal metrics.
+ * Caches lock signature to avoid rebuilding DOM nodes on every animation frame.
  */
 export class HudController {
   constructor() {
@@ -13,9 +14,13 @@ export class HudController {
     this.elAttempts = document.getElementById('hud-attempts');
     this.elTimer = document.getElementById('hud-timer');
     this.elScore = document.getElementById('hud-score');
+    this.elAccuracy = document.getElementById('hud-accuracy');
     this.elInstructions = document.getElementById('hud-instructions');
     this.elToast = document.getElementById('feedback-toast');
+
     this.toastTimeout = null;
+    this.lastLockSignature = '';
+    this.lastLevelId = null;
   }
 
   formatTime(seconds) {
@@ -38,9 +43,21 @@ export class HudController {
     }, durationMs);
   }
 
-  update({ level, wavelengthId, angleDeg, locks, attemptsRemaining, elapsedSec, score }) {
+  update({
+    level,
+    wavelengthId,
+    angleDeg,
+    locks,
+    attemptsRemaining,
+    elapsedSec,
+    score,
+    accuracy = 100,
+    stageLabel = null,
+  }) {
     if (this.elLevelName && level) {
-      this.elLevelName.textContent = `LVL ${level.id} · ${level.shortName}`;
+      this.elLevelName.textContent = stageLabel
+        ? `LVL ${level.id} · ${level.shortName} (${stageLabel})`
+        : `LVL ${level.id} · ${level.shortName}`;
     }
 
     const wave = WAVELENGTHS[wavelengthId] || WAVELENGTHS.red;
@@ -59,18 +76,21 @@ export class HudController {
     }
 
     if (this.elLockPills && locks) {
-      this.elLockPills.innerHTML = '';
-      for (const lock of locks) {
-        const spec = ELEMENTS[lock.element];
-        const pill = document.createElement('span');
-        pill.className = `lock-pill${lock.activated ? ' active' : ''}`;
-        pill.style.color = spec.color;
-        pill.style.borderColor = spec.color;
-        pill.style.background = lock.activated ? spec.color : 'transparent';
-        pill.style.color = lock.activated ? '#040914' : spec.color;
-        pill.title = `${spec.name} (${spec.requiredWavelength})`;
-        pill.textContent = spec.symbol;
-        this.elLockPills.appendChild(pill);
+      const signature = locks.map((l) => `${l.id}:${l.activated ? 1 : 0}`).join('|');
+      if (signature !== this.lastLockSignature) {
+        this.lastLockSignature = signature;
+        this.elLockPills.innerHTML = '';
+        for (const lock of locks) {
+          const spec = ELEMENTS[lock.element];
+          const pill = document.createElement('span');
+          pill.className = `lock-pill${lock.activated ? ' active' : ''}`;
+          pill.style.borderColor = spec.color;
+          pill.style.background = lock.activated ? spec.color : 'transparent';
+          pill.style.color = lock.activated ? '#040914' : spec.color;
+          pill.title = `${spec.name} (${spec.requiredWavelength})`;
+          pill.textContent = spec.symbol;
+          this.elLockPills.appendChild(pill);
+        }
       }
     }
 
@@ -87,7 +107,12 @@ export class HudController {
       this.elScore.textContent = String(score);
     }
 
-    if (this.elInstructions && level) {
+    if (this.elAccuracy) {
+      this.elAccuracy.textContent = `${accuracy}%`;
+    }
+
+    if (this.elInstructions && level && this.lastLevelId !== level.id) {
+      this.lastLevelId = level.id;
       this.elInstructions.textContent = level.instructions;
     }
   }
