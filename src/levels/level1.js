@@ -12,6 +12,12 @@ export const level1 = {
   maxAttempts: 8,
   instructions:
     'TUTORIAL: Rotate with A/D (or drag), select Wavelength [1-Red, 2-Green, 3-Blue], and press SPACE to bounce beams off crystal bumpers into all 3 elemental locks.',
+  tutorialHints: [
+    { x: 150, y: 108, text: '45° PRISM MIRROR' },
+    { x: 400, y: 185, text: 'TOP REFLECTOR' },
+    { x: 495, y: 565, text: 'FLOOR REFLECTOR' },
+    { x: 870, y: 268, text: 'SIDE MIRROR' },
+  ],
   description:
     'A controlled cryogenic training vault. Master spectroscope alignment, spectral dispersion, and indirect bumper reflections.',
   spectroscope: {

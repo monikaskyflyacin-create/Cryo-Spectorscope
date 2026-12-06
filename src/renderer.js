@@ -183,6 +183,15 @@ export class CryoRenderer {
       ctx.font = '700 22px Orbitron, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`SECTOR 0${state.level.id} // ${state.level.codeName || 'CRYO VAULT'}`, left + 18, bottom - 16);
+
+      if (Array.isArray(state.level.tutorialHints)) {
+        ctx.fillStyle = 'rgba(127, 231, 255, 0.62)';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        for (const hint of state.level.tutorialHints) {
+          ctx.fillText(hint.text, hint.x, hint.y);
+        }
+      }
       ctx.restore();
     }
   }
