@@ -46,34 +46,27 @@ export class InputController {
   bindUIButtons() {
     document.querySelectorAll('.wave-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        btn.blur();
         const wave = btn.getAttribute('data-wave');
         if (wave) this.callbacks.onSelectWavelength?.(wave);
       });
     });
 
-    document.getElementById('btn-fire-beam')?.addEventListener('click', () => {
-      this.callbacks.onFireBeam?.();
-    });
+    const wireButton = (id, fn) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', () => {
+        el.blur();
+        fn?.();
+      });
+    };
 
-    document.getElementById('btn-rotate-left')?.addEventListener('click', () => {
-      this.callbacks.onRotateStep?.(-PHYSICS.rotateStepDeg);
-    });
-
-    document.getElementById('btn-rotate-right')?.addEventListener('click', () => {
-      this.callbacks.onRotateStep?.(PHYSICS.rotateStepDeg);
-    });
-
-    document.getElementById('btn-restart')?.addEventListener('click', () => {
-      this.callbacks.onRestart?.();
-    });
-
-    document.getElementById('btn-pause')?.addEventListener('click', () => {
-      this.callbacks.onTogglePause?.();
-    });
-
-    document.getElementById('btn-mute')?.addEventListener('click', () => {
-      this.callbacks.onToggleMute?.();
-    });
+    wireButton('btn-fire-beam', () => this.callbacks.onFireBeam?.());
+    wireButton('btn-rotate-left', () => this.callbacks.onRotateStep?.(-PHYSICS.rotateStepDeg));
+    wireButton('btn-rotate-right', () => this.callbacks.onRotateStep?.(PHYSICS.rotateStepDeg));
+    wireButton('btn-restart', () => this.callbacks.onRestart?.());
+    wireButton('btn-pause', () => this.callbacks.onTogglePause?.());
+    wireButton('btn-mute', () => this.callbacks.onToggleMute?.());
   }
 
   toCanvasCoords(clientX, clientY) {
