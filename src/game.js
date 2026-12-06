@@ -7,6 +7,7 @@ import { DispersionSystem } from './dispersion.js';
 import { LightBeamSystem } from './lightBeam.js';
 import { traceLightPath, drawBlockers, drawBumpers } from './reflection.js';
 import { ElementalLockManager } from './elementalLocks.js';
+import { FrostFractureManager } from './frostFractures.js';
 import { HudController } from './hud.js';
 import { LevelManager } from './levelManager.js';
 
@@ -240,7 +241,8 @@ export class CryoGame {
     this.bumpers = levelDef.bumpers.map((b) => ({ ...b }));
     this.blockers = (levelDef.blockers || []).map((b) => ({ ...b }));
     this.lockManager = new ElementalLockManager(levelDef.locks);
-    this.fractures = [];
+    this.fractureManager = new FrostFractureManager(levelDef.fractures || []);
+    this.fractures = this.fractureManager.fractures;
 
     this.attemptsRemaining = levelDef.maxAttempts;
     this.shotsFired = 0;
@@ -484,7 +486,10 @@ export class CryoGame {
       this.input.update(dt, this.shiftDown);
       this.spectroscope?.update(dt);
       this.lockManager?.update(dt);
-      this.beamSystem.update(dt);
+      this.fractureManager?.update(dt);
+      this.beamSystem.update(dt, (beam, prevDist, newDist) =>
+        this.fractureManager?.checkWavefrontCollision(beam, prevDist, newDist)
+      );
       this.syncHud();
     }
   }
@@ -511,6 +516,7 @@ export class CryoGame {
       selectedWavelength: this.dispersion.selectedId,
       drawBlockers: (ctx, time) => drawBlockers(ctx, this.blockers, time),
       drawBumpers: (ctx, time) => drawBumpers(ctx, this.bumpers, time),
+      drawFractures: (ctx, time) => this.fractureManager?.draw(ctx, time),
       drawLocks: (ctx, time) => this.lockManager.draw(ctx, time),
       drawBeamPreview: (ctx, time) => {
         this.beamSystem.drawPreview(
