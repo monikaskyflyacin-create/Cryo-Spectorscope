@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="cryoGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="55%" stop-color="#9d4edd"/>
+      <stop offset="100%" stop-color="#ff2ef5"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#050b18"/>
+  <polygon points="64,14 108,39 108,89 64,114 20,89 20,39" stroke="url(#cryoGrad)" stroke-width="4" fill="#09152b"/>
+  <polygon points="64,30 92,82 36,82" stroke="#7fe7ff" stroke-width="3" fill="rgba(0,229,255,0.12)"/>
+  <line x1="16" y1="64" x2="50" y2="64" stroke="#f0faff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="74" y1="58" x2="112" y2="42" stroke="#ff3b5c" stroke-width="3" stroke-linecap="round"/>
+  <line x1="76" y1="64" x2="112" y2="58" stroke="#22f59a" stroke-width="3" stroke-linecap="round"/>
+  <line x1="76" y1="70" x2="112" y2="74" stroke="#00d9ff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="74" y1="76" x2="112" y2="90" stroke="#c44dff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="6" fill="#f0faff"/>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "cryo-spectroscope",
+  "version": "1.0.0",
+  "description": "Cryo Spectroscope – The Frozen Experiment: A 2D cryogenic optics & dispersion logic puzzle game.",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "python -m http.server 3000",
+    "test": "node tests/verify-levels.mjs"
+  },
+  "keywords": [
+    "html5-canvas",
+    "puzzle-game",
+    "optics",
+    "spectroscope",
+    "javascript"
+  ],
+  "license": "MIT"
+}
